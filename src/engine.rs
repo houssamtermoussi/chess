@@ -116,7 +116,7 @@ impl Search {
             return true;
         }
         self.nodes += 1;
-        if self.nodes % 2048 == 0 && Instant::now() >= self.deadline {
+        if self.nodes.is_multiple_of(2048) && Instant::now() >= self.deadline {
             self.stop = true;
         }
         self.stop
@@ -154,7 +154,7 @@ impl Search {
                 break;
             }
 
-            scored.sort_by(|a, b| b.1.cmp(&a.1));
+            scored.sort_by_key(|a| std::cmp::Reverse(a.1));
             moves = scored.iter().map(|(mv, _)| *mv).collect();
             best_scored = scored;
 
