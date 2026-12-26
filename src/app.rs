@@ -253,8 +253,14 @@ impl ChessApp {
     fn board_panel(&mut self, ui: &mut egui::Ui) {
         let avail = ui.available_size();
         let board_px = avail.x.min(avail.y).max(320.0);
-        ui.vertical_centered(|ui| {
-            self.draw_board(ui, board_px);
+        let pad_x = ((avail.x - board_px) * 0.5).max(0.0);
+        let pad_y = ((avail.y - board_px) * 0.5).max(0.0);
+        ui.horizontal(|ui| {
+            ui.add_space(pad_x);
+            ui.vertical(|ui| {
+                ui.add_space(pad_y);
+                self.draw_board(ui, board_px);
+            });
         });
     }
 

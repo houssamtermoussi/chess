@@ -1,5 +1,5 @@
 use shakmaty::{
-    Chess, Color, EnPassantMode, KnownOutcome, Move, Outcome, Piece, Position, Role, Square,
+    Chess, Color, EnPassantMode, KnownOutcome, Move, Outcome, Position, Role, Square,
     san::SanPlus,
     zobrist::Zobrist64,
 };
@@ -17,7 +17,6 @@ pub enum GameMode {
 pub struct HistoryEntry {
     pub mv: Move,
     pub san_fr: String,
-    pub captured: Option<Piece>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -61,10 +60,6 @@ impl Game {
             last_move: None,
             resigned: None,
         }
-    }
-
-    pub fn restart(&mut self) {
-        *self = Self::new(self.mode, self.player_color, self.difficulty);
     }
 
     pub fn is_over(&self) -> bool {
@@ -267,7 +262,7 @@ impl Game {
                 remaining[role_index(piece.role)] += 1;
             }
         }
-        let start = [8, 2, 2, 2, 1, 1];
+        let start = [8u8, 2, 2, 2, 1, 1];
         let mut captured = Vec::new();
         for (idx, start_count) in start.iter().enumerate() {
             let missing = start_count.saturating_sub(remaining[idx]);
@@ -308,16 +303,11 @@ impl Game {
     }
 
     fn play(&mut self, mv: Move) {
-        let captured = captured_piece(&self.position, mv);
         let san = french_san(&SanPlus::from_move(self.position.clone(), mv).to_string());
         let from = move_from(mv).unwrap_or(mv.to());
         let to = move_dest(mv);
         self.position.play_unchecked(mv);
-        self.history.push(HistoryEntry {
-            mv,
-            san_fr: san,
-            captured,
-        });
+        self.history.push(HistoryEntry { mv, san_fr: san });
         self.hashes.push(position_hash(&self.position));
         self.last_move = Some((from, to));
         self.selected = None;
@@ -370,23 +360,6 @@ pub fn move_dest(mv: Move) -> Square {
             }
         }
         _ => mv.to(),
-    }
-}
-
-fn captured_piece(pos: &Chess, mv: Move) -> Option<Piece> {
-    if mv.is_en_passant() {
-        let from = mv.from()?;
-        let captured_square = Square::from_coords(mv.to().file(), from.rank());
-        pos.board().piece_at(captured_square)
-    } else {
-        mv.capture()
-            .and_then(|role| pos.board().piece_at(mv.to()).map(|piece| Piece { color: piece.color, role }))
-            .or_else(|| {
-                mv.capture().map(|role| Piece {
-                    color: pos.turn().other(),
-                    role,
-                })
-            })
     }
 }
 
