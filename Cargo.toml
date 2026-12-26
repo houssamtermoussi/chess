@@ -1,0 +1,13 @@
+[package]
+name = "echecs"
+version = "0.1.0"
+edition = "2024"
+description = "Application desktop d'échecs en Rust"
+
+[dependencies]
+eframe = "0.38.1"
+shakmaty = "0.31.0"
+
+[profile.release]
+lto = true
+codegen-units = 1
