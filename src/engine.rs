@@ -261,7 +261,8 @@ fn move_order_score(mv: Move) -> i32 {
 
 fn evaluate(pos: &Chess) -> i32 {
     let mut score = 0;
-    for square in Square::ALL {
+    for i in 0..64 {
+        let square = Square::new(i);
         if let Some(piece) = pos.board().piece_at(square) {
             let value = piece_value(piece.role) + pst(piece.role, square, piece.color);
             if piece.color == Color::White {
