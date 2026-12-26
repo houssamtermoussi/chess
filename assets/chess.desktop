@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Chess
+Comment=Play chess against the computer or locally
+Exec=chess
+Icon=chess
+Terminal=false
+Categories=Game;BoardGame;
+Keywords=chess;board;game;
+StartupNotify=true
+StartupWMClass=chess

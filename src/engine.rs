@@ -52,9 +52,9 @@ pub enum Difficulty {
 impl Difficulty {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Easy => "Facile",
-            Self::Medium => "Moyen",
-            Self::Hard => "Difficile",
+            Self::Easy => "Easy",
+            Self::Medium => "Medium",
+            Self::Hard => "Hard",
         }
     }
 

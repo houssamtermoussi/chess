@@ -5,7 +5,6 @@ use shakmaty::{
 };
 
 use crate::engine::Difficulty;
-use crate::notation::french_san;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GameMode {
@@ -16,7 +15,7 @@ pub enum GameMode {
 #[derive(Clone, Debug)]
 pub struct HistoryEntry {
     pub mv: Move,
-    pub san_fr: String,
+    pub san: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -226,30 +225,28 @@ impl Game {
 
     pub fn status_text(&self, thinking: bool) -> String {
         if thinking {
-            return "L'ordinateur réfléchit…".to_owned();
+            return "Computer is thinking…".to_owned();
         }
         if let Some(end) = self.end() {
             return match end {
                 GameEnd::Checkmate { winner } => {
-                    format!("Échec et mat — les {} gagnent", color_name(winner))
+                    format!("Checkmate — {} wins", color_name(winner))
                 }
-                GameEnd::Stalemate => "Pat — partie nulle".to_owned(),
-                GameEnd::InsufficientMaterial => {
-                    "Matériel insuffisant — partie nulle".to_owned()
-                }
-                GameEnd::FiftyMoves => "Règle des 50 coups — partie nulle".to_owned(),
-                GameEnd::Threefold => "Triple répétition — partie nulle".to_owned(),
+                GameEnd::Stalemate => "Stalemate — draw".to_owned(),
+                GameEnd::InsufficientMaterial => "Insufficient material — draw".to_owned(),
+                GameEnd::FiftyMoves => "50-move rule — draw".to_owned(),
+                GameEnd::Threefold => "Threefold repetition — draw".to_owned(),
                 GameEnd::Resignation { winner } => {
-                    format!("Abandon — les {} gagnent", color_name(winner))
+                    format!("Resignation — {} wins", color_name(winner))
                 }
             };
         }
 
         let side = color_name(self.position.turn());
         if self.position.is_check() {
-            format!("Échec au roi {side} — trait aux {side}")
+            format!("Check — {side} to move")
         } else {
-            format!("Trait aux {side}")
+            format!("{side} to move")
         }
     }
 
@@ -303,11 +300,11 @@ impl Game {
     }
 
     fn play(&mut self, mv: Move) {
-        let san = french_san(&SanPlus::from_move(self.position.clone(), mv).to_string());
+        let san = SanPlus::from_move(self.position.clone(), mv).to_string();
         let from = move_from(mv).unwrap_or(mv.to());
         let to = move_dest(mv);
         self.position.play_unchecked(mv);
-        self.history.push(HistoryEntry { mv, san_fr: san });
+        self.history.push(HistoryEntry { mv, san });
         self.hashes.push(position_hash(&self.position));
         self.last_move = Some((from, to));
         self.selected = None;
@@ -337,8 +334,8 @@ impl Game {
 
 pub fn color_name(color: Color) -> &'static str {
     match color {
-        Color::White => "Blancs",
-        Color::Black => "Noirs",
+        Color::White => "White",
+        Color::Black => "Black",
     }
 }
 
@@ -417,7 +414,7 @@ mod tests {
                 winner: Color::Black
             })
         );
-        assert_eq!(game.history.last().unwrap().san_fr, "Dh4#");
+        assert_eq!(game.history.last().unwrap().san, "Qh4#");
     }
 
     #[test]

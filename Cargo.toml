@@ -1,8 +1,8 @@
 [package]
-name = "echecs"
+name = "chess"
 version = "0.1.0"
 edition = "2024"
-description = "Application desktop d'échecs en Rust"
+description = "Desktop chess application written in Rust"
 
 [dependencies]
 eframe = "0.38.1"

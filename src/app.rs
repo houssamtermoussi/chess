@@ -101,7 +101,7 @@ impl eframe::App for ChessApp {
 
         egui::Panel::top("top").show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.heading("Échecs");
+                ui.heading("Chess");
                 ui.separator();
                 ui.label(self.game.status_text(self.thinking));
             });
@@ -140,20 +140,20 @@ impl ChessApp {
     }
 
     fn side_panel(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Partie");
+        ui.heading("Game");
         ui.add_space(8.0);
 
         ui.label("Mode");
         ui.horizontal(|ui| {
             if ui
-                .selectable_label(self.game.mode == GameMode::VsComputer, "Contre l'ordinateur")
+                .selectable_label(self.game.mode == GameMode::VsComputer, "vs Computer")
                 .clicked()
                 && self.game.mode != GameMode::VsComputer
             {
                 self.start_new_game(GameMode::VsComputer, self.game.player_color, self.game.difficulty);
             }
             if ui
-                .selectable_label(self.game.mode == GameMode::Local, "2 joueurs")
+                .selectable_label(self.game.mode == GameMode::Local, "2 Players")
                 .clicked()
                 && self.game.mode != GameMode::Local
             {
@@ -163,17 +163,17 @@ impl ChessApp {
 
         if self.game.mode == GameMode::VsComputer {
             ui.add_space(8.0);
-            ui.label("Vous jouez");
+            ui.label("Play as");
             ui.horizontal(|ui| {
                 if ui
-                    .selectable_label(self.game.player_color == Color::White, "Blancs")
+                    .selectable_label(self.game.player_color == Color::White, "White")
                     .clicked()
                     && self.game.player_color != Color::White
                 {
                     self.start_new_game(GameMode::VsComputer, Color::White, self.game.difficulty);
                 }
                 if ui
-                    .selectable_label(self.game.player_color == Color::Black, "Noirs")
+                    .selectable_label(self.game.player_color == Color::Black, "Black")
                     .clicked()
                     && self.game.player_color != Color::Black
                 {
@@ -182,7 +182,7 @@ impl ChessApp {
             });
 
             ui.add_space(8.0);
-            ui.label("Difficulté");
+            ui.label("Difficulty");
             ui.horizontal(|ui| {
                 for difficulty in [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard] {
                     if ui
@@ -197,22 +197,22 @@ impl ChessApp {
 
         ui.add_space(12.0);
         ui.horizontal(|ui| {
-            if ui.button("Nouvelle partie").clicked() {
+            if ui.button("New Game").clicked() {
                 self.start_new_game(self.game.mode, self.game.player_color, self.game.difficulty);
             }
             if ui
-                .add_enabled(!self.game.history.is_empty() && !self.thinking, egui::Button::new("Annuler"))
+                .add_enabled(!self.game.history.is_empty() && !self.thinking, egui::Button::new("Undo"))
                 .clicked()
             {
                 self.game.undo();
             }
         });
         ui.horizontal(|ui| {
-            if ui.button("Retourner").clicked() {
+            if ui.button("Flip Board").clicked() {
                 self.game.flipped = !self.game.flipped;
             }
             if ui
-                .add_enabled(!self.game.is_over(), egui::Button::new("Abandonner"))
+                .add_enabled(!self.game.is_over(), egui::Button::new("Resign"))
                 .clicked()
             {
                 self.game.resign();
@@ -221,7 +221,7 @@ impl ChessApp {
 
         ui.add_space(12.0);
         ui.separator();
-        ui.label("Pièces prises");
+        ui.label("Captured");
         ui.horizontal_wrapped(|ui| {
             paint_captured(ui, Color::White, &self.game.captured_by(Color::White));
         });
@@ -231,7 +231,7 @@ impl ChessApp {
 
         ui.add_space(8.0);
         ui.separator();
-        ui.label("Coups");
+        ui.label("Moves");
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .stick_to_bottom(true)
@@ -240,9 +240,9 @@ impl ChessApp {
                     if idx % 2 == 0 {
                         ui.horizontal(|ui| {
                             ui.monospace(format!("{:>2}.", idx / 2 + 1));
-                            ui.label(&entry.san_fr);
+                            ui.label(&entry.san);
                             if let Some(black) = self.game.history.get(idx + 1) {
-                                ui.label(&black.san_fr);
+                                ui.label(&black.san);
                             }
                         });
                     }
@@ -404,20 +404,20 @@ impl ChessApp {
             .resizable(false)
             .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
             .show(ui.ctx(), |ui| {
-                ui.label("Choisissez la pièce :");
+                ui.label("Choose a piece:");
                 ui.horizontal(|ui| {
                     for (role, label) in [
-                        (Role::Queen, "Dame"),
-                        (Role::Rook, "Tour"),
-                        (Role::Bishop, "Fou"),
-                        (Role::Knight, "Cavalier"),
+                        (Role::Queen, "Queen"),
+                        (Role::Rook, "Rook"),
+                        (Role::Bishop, "Bishop"),
+                        (Role::Knight, "Knight"),
                     ] {
                         if ui.button(label).clicked() {
                             self.game.finish_promotion(role);
                         }
                     }
                 });
-                if ui.button("Annuler").clicked() {
+                if ui.button("Cancel").clicked() {
                     self.game.cancel_promotion();
                 }
             });
@@ -535,9 +535,9 @@ fn paint_piece(painter: &egui::Painter, center: Pos2, square: f32, piece: Piece)
 
 fn paint_captured(ui: &mut egui::Ui, capturer: Color, roles: &[Role]) {
     let prefix = if capturer == Color::White {
-        "Blancs : "
+        "White: "
     } else {
-        "Noirs : "
+        "Black: "
     };
     if roles.is_empty() {
         ui.label(format!("{prefix}—"));

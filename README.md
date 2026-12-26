@@ -1,31 +1,31 @@
-# Échecs
+# Chess
 
 <p align="center">
-  <img src="assets/icon.png" alt="Icône d'Échecs" width="128">
+  <img src="assets/icon.png" alt="Chess icon" width="128">
 </p>
 
-Application desktop d'échecs écrite en Rust. Jouez contre l'ordinateur ou à deux sur le même écran, avec une interface en français, la notation algébrique française et un moteur local.
+Desktop chess application written in Rust. Play against the computer or locally with two players on the same screen, with standard algebraic notation and a built-in engine.
 
-Le binaire s'appelle `echecs`.
+The binary is named `chess`.
 
-## Fonctionnalités
+## Features
 
-- **Deux modes** : contre l'ordinateur, ou deux joueurs en local
-- **Trois niveaux** : Facile, Moyen, Difficile
-- **Couleur au choix** contre l'ordinateur (Blancs ou Noirs) ; l'échiquier se retourne automatiquement si vous jouez les Noirs
-- **Coups légaux uniquement** : sélection, glisser-déposer, roque, prise en passant et promotion
-- **Fin de partie** : échec et mat, pat, matériel insuffisant, règle des 50 coups, triple répétition, abandon
-- **Historique** en notation française (`Cf3`, `Fb5+`, `Dh4#`, `O-O`, `e8=D`)
-- **Pièces capturées** affichées pour chaque camp
-- **Annulation** d'un coup (`Ctrl+Z` / `Cmd+Z`)
-- **Calcul de l'IA dans un thread séparé**, pour que l'interface reste fluide
+- **Two modes**: vs Computer or local 2 Players
+- **Three difficulty levels**: Easy, Medium, Hard
+- **Color selection** against the computer (White or Black); the board automatically flips when playing as Black
+- **Legal moves only**: click-to-move, drag-and-drop, castling, en passant, and promotion
+- **Game endings**: checkmate, stalemate, insufficient material, 50-move rule, threefold repetition, and resignation
+- **Move history** in standard algebraic notation (`Nf3`, `Bb5+`, `Qh4#`, `O-O`, `e8=Q`)
+- **Captured pieces** displayed for each side
+- **Undo move** (`Ctrl+Z` / `Cmd+Z`)
+- **Background AI thread**, keeping the interface responsive while the engine thinks
 
-## Prérequis
+## Prerequisites
 
-- [Rust](https://rustup.rs/) **1.85** ou plus récent (édition 2024)
-- Un compilateur C et les bibliothèques graphiques du système
+- [Rust](https://rustup.rs/) **1.85** or newer (2024 edition)
+- A C compiler and system graphics libraries
 
-Sur Debian / Ubuntu :
+On Debian / Ubuntu:
 
 ```bash
 sudo apt-get install build-essential pkg-config \
@@ -33,16 +33,16 @@ sudo apt-get install build-essential pkg-config \
   libxkbcommon-dev libssl-dev
 ```
 
-Sur Fedora :
+On Fedora:
 
 ```bash
 sudo dnf install clang clang-devel libxkbcommon-devel pkg-config \
   openssl-devel libxcb-devel gtk3-devel fontconfig-devel
 ```
 
-Sur macOS et Windows, la chaîne Rust suffit en général.
+On macOS and Windows, the standard Rust toolchain is generally sufficient.
 
-## Lancer l'application
+## Running the App
 
 ```bash
 git clone https://github.com/houssamtermoussi/chess.git
@@ -50,66 +50,66 @@ cd chess
 cargo run --release
 ```
 
-Le binaire de production se trouve ensuite dans `target/release/echecs`.
+The release binary is built at `target/release/chess`.
 
-Pour un lancement de développement :
+For a debug build:
 
 ```bash
 cargo run
 ```
 
-## Utilisation
+## Usage
 
-Au démarrage, une partie **contre l'ordinateur**, niveau **Moyen**, commence avec les Blancs.
+At startup, a **vs Computer** game begins on **Medium** difficulty, playing as **White**.
 
-Dans le panneau de droite :
+In the right-hand panel:
 
-| Contrôle | Effet |
+| Control | Effect |
 | --- | --- |
-| **Contre l'ordinateur** / **2 joueurs** | Change de mode et démarre une nouvelle partie |
-| **Blancs** / **Noirs** | Choisit votre couleur (mode ordinateur) |
-| **Facile** / **Moyen** / **Difficile** | Change le niveau ; le coup en cours n'est pas rejoué |
-| **Nouvelle partie** | Relance une partie avec les réglages actuels |
-| **Annuler** | Revient en arrière (deux demi-coups contre l'ordinateur, un seul à deux joueurs) |
-| **Retourner** | Inverse l'orientation de l'échiquier |
-| **Abandonner** | Termine la partie ; le camp au trait abandonne en mode local |
+| **vs Computer** / **2 Players** | Switch mode and start a new game |
+| **White** / **Black** | Choose your color (vs Computer mode) |
+| **Easy** / **Medium** / **Hard** | Change difficulty; the current move is not replayed |
+| **New Game** | Restart a game with the current settings |
+| **Undo** | Take back a move (two plies vs Computer, one ply in 2 Players) |
+| **Flip Board** | Reverse the board orientation |
+| **Resign** | End the game; the side to move resigns in local mode |
 
-### Jouer un coup
+### Making a Move
 
-1. Cliquez une pièce, puis une case de destination, **ou** glissez la pièce.
-2. Les cases légales sont indiquées par un point, ou par un cercle si la case est occupée.
-3. Lors d'une promotion, choisissez Dame, Tour, Fou ou Cavalier.
+1. Click a piece, then click a destination square, **or** drag and drop the piece.
+2. Legal destination squares are marked with a dot, or a ring when occupied.
+3. On pawn promotion, choose Queen, Rook, Bishop, or Knight.
 
-Le dernier coup est surligné. Le roi en échec est marqué en rouge.
+The last move is highlighted, and a king in check is marked in red.
 
-### Raccourcis
+### Shortcuts
 
-| Raccourci | Action |
+| Shortcut | Action |
 | --- | --- |
-| `Ctrl+Z` / `Cmd+Z` | Annuler le dernier coup |
-| `Échap` | Désélectionner la pièce ou annuler une promotion |
+| `Ctrl+Z` / `Cmd+Z` | Undo the last move |
+| `Esc` | Deselect piece or cancel promotion |
 
-## Niveaux de l'ordinateur
+## Computer Difficulty Levels
 
-Le moteur cherche les coups avec un negamax, un élagage alpha-bêta et une recherche de quiétude sur les captures et les promotions. L'évaluation combine la valeur des pièces et des tables de cases.
+The engine searches moves using negamax with alpha-beta pruning and quiescence search on captures and promotions. Evaluation combines material values and piece-square tables.
 
-| Niveau | Profondeur max. | Temps max. | Comportement |
+| Level | Max Depth | Max Time | Behavior |
 | --- | --- | --- | --- |
-| Facile | 2 | 180 ms | Choisit au hasard parmi les coups proches du meilleur |
-| Moyen | 3 | 550 ms | Joue le meilleur coup trouvé |
-| Difficile | 4 | 1,4 s | Joue le meilleur coup trouvé, avec une recherche plus profonde |
+| Easy | 2 | 180 ms | Picks randomly among moves close to the best |
+| Medium | 3 | 550 ms | Plays the best move found |
+| Hard | 4 | 1.4 s | Plays the best move found with a deeper search |
 
-## Installation Linux (bureau)
+## Linux Desktop Installation
 
-Après `cargo build --release` :
+After running `cargo build --release`:
 
 ```bash
-install -Dm755 target/release/echecs ~/.local/bin/echecs
-install -Dm644 assets/echecs.desktop ~/.local/share/applications/echecs.desktop
-install -Dm644 assets/icons/echecs.png ~/.local/share/icons/hicolor/512x512/apps/echecs.png
+install -Dm755 target/release/chess ~/.local/bin/chess
+install -Dm644 assets/chess.desktop ~/.local/share/applications/chess.desktop
+install -Dm644 assets/icons/chess.png ~/.local/share/icons/hicolor/512x512/apps/chess.png
 ```
 
-Les icônes déjà redimensionnées sont dans `assets/icons/hicolor/`. L'entrée de bureau lance `echecs` ; `~/.local/bin` doit être dans le `PATH`.
+Pre-sized icons are available in `assets/icons/hicolor/`. The desktop entry runs `chess`; make sure `~/.local/bin` is in your `PATH`.
 
 ## Tests
 
@@ -117,28 +117,27 @@ Les icônes déjà redimensionnées sont dans `assets/icons/hicolor/`. L'entrée
 cargo test
 ```
 
-Les tests couvrent notamment le mat du berger, l'annulation, la promotion, la conversion SAN française, un coup légal en ouverture et un mat du couloir.
+Tests cover fool's mate, undo, pawn promotion, legal opening moves, and back-rank checkmate.
 
-## Structure du projet
+## Project Structure
 
 ```text
 chess/
-├── assets/           # icône, police DejaVu Sans, fichier .desktop
+├── assets/           # app icon, DejaVu Sans font, .desktop file
 ├── src/
-│   ├── main.rs       # fenêtre native (eframe)
-│   ├── app.rs        # interface, échiquier, raccourcis
-│   ├── game.rs       # état de partie, règles, historique
-│   ├── engine.rs     # moteur et niveaux de difficulté
-│   └── notation.rs   # SAN anglais → SAN français
+│   ├── main.rs       # native window (eframe)
+│   ├── app.rs        # UI, board rendering, shortcuts
+│   ├── game.rs       # game state, rules, move history
+│   └── engine.rs     # search engine and difficulty levels
 ├── Cargo.toml
 └── README.md
 ```
 
-Dépendances principales :
+Main dependencies:
 
-- [`eframe`](https://crates.io/crates/eframe) / [`egui`](https://crates.io/crates/egui) pour l'interface
-- [`shakmaty`](https://crates.io/crates/shakmaty) pour les règles, les coups légaux et la notation
+- [`eframe`](https://crates.io/crates/eframe) / [`egui`](https://crates.io/crates/egui) for the UI
+- [`shakmaty`](https://crates.io/crates/shakmaty) for chess rules, legal move generation, and SAN notation
 
-## Licence
+## License
 
-Aucune licence n'est encore indiquée dans le dépôt.
+No license has been specified in this repository yet.
